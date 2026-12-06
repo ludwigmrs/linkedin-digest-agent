@@ -63,6 +63,11 @@ En local : `node --env-file=.env agents/synthese/run.mjs` avec `DRY_RUN=true` et
 - L'analyse ne vaut que ce que valent les statistiques fournies. Sur peu de posts, ses règles sont des pistes, pas des conclusions.
 - Le correcteur ne voit pas tout : il attrape la forme mieux que le sens. Une relecture humaine reste nécessaire.
 
+## Voir aussi
+
+- [veille-ia-agent](https://github.com/ludwigmrs/veille-ia-agent) : la veille IA qui alimente cette synthèse.
+- [x-analytics-agent](https://github.com/ludwigmrs/x-analytics-agent) : l'analyse des statistiques X, sans API (résumé et post-mortem).
+
 ## Licence
 
 MIT
