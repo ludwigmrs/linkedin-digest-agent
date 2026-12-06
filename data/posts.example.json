@@ -1,0 +1,24 @@
+{
+  "posts": [
+    {
+      "network": "linkedin",
+      "id": "exemple-1",
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:0000000000000000000/",
+      "date": "2026-01-05T08:00:00.000Z",
+      "text": "Texte du post…",
+      "impressions": 1200,
+      "likes": 30,
+      "comments": 4,
+      "shares": 2
+    },
+    {
+      "network": "x",
+      "id": "exemple-2",
+      "url": "https://x.com/exemple/status/0000000000000000000",
+      "date": "2026-01-06T14:00:00.000Z",
+      "text": "Texte du tweet…",
+      "impressions": 800,
+      "engagements": 25
+    }
+  ]
+}

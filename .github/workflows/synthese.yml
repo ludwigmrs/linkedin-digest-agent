@@ -1,0 +1,68 @@
+# Agent synthèse : lundi et jeudi à 7 h, heure de Paris. Fonctionnement : README.md.
+# Deux horaires UTC (5 h et 6 h) couvrent l'heure d'été et d'hiver ; le script ne travaille qu'à 7 h Paris.
+name: Synthèse
+
+on:
+  schedule:
+    - cron: '0 5,6 * * 1,4'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Test : ne rien écrire dans Trello, Telegram ni le dépôt'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: synthese
+  cancel-in-progress: false
+
+jobs:
+  synthese:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Le jeton n'est pas laissé dans .git/config : le modèle lit du contenu web
+      # et ne doit pas pouvoir le trouver. Seules les étapes git le reçoivent.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # Facultatif : l'état de l'agent de veille (événements relevés, santé des sources),
+      # lu sur la branche « veille-state » du dépôt indiqué par la variable VEILLE_REPO.
+      # Sans lui, la synthèse s'appuie sur la recherche web seule.
+      - name: Lire l'état de la veille
+        if: ${{ vars.VEILLE_REPO != '' }}
+        continue-on-error: true
+        run: |
+          git fetch --depth 1 "https://github.com/${{ vars.VEILLE_REPO }}.git" veille-state
+          git show FETCH_HEAD:veille.json > "$RUNNER_TEMP/veille.json"
+
+      - name: Lancer la synthèse
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          TRELLO_API_KEY: ${{ secrets.TRELLO_API_KEY }}
+          TRELLO_TOKEN: ${{ secrets.TRELLO_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TRELLO_BOARD: ${{ vars.TRELLO_BOARD }}
+          VEILLE_STATE: ${{ runner.temp }}/veille.json
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}
+        run: node agents/synthese/run.mjs
+
+      - name: Enregistrer les consignes apprises
+        if: ${{ inputs.dry_run != true }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "synthese-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add agents/consignes.md
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Synthèse : met à jour les consignes apprises"
+          REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git pull -q --rebase "$REMOTE" main
+          git push -q "$REMOTE" HEAD:main

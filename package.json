@@ -1,0 +1,14 @@
+{
+  "name": "synthese-linkedin-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Agent de synthèse IA : synthèse bihebdomadaire, 3 brouillons LinkedIn relus par un correcteur de français, analyse des performances des posts.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT"
+}
