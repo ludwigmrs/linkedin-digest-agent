@@ -22,7 +22,7 @@ flowchart TD
 
 Le lundi et le jeudi à 7 h (heure de Paris) :
 
-1. **Synthèse** : Claude Sonnet part des événements relevés par l'[agent de veille](https://github.com/ludwigmrs/veille-ia-agent) et complète par la recherche web. Il en sort les 5 infos marquantes, les tendances de fond, ce qu'il faut surveiller et une rubrique « IA et éducation ».
+1. **Synthèse** : Claude Sonnet part des événements relevés par l'[agent de veille](https://github.com/ludwigmrs/ai-news-agent) et complète par la recherche web. Il en sort les 5 infos marquantes, les tendances de fond, ce qu'il faut surveiller et une rubrique « IA et éducation ».
 2. **Brouillons LinkedIn** : trois posts pour un public non technique (dirigeants, écoles, organismes de formation) : une actu vulgarisée, un post de fond ou d'avis, un cas d'usage réel trouvé par recherche web. Chaque fait a sa source, à mettre en premier commentaire.
 3. **Relecture de langue** : un second passage ne corrige que le français. Il s'appuie sur des règles fixes ([`motifs.json`](agents/langue/motifs.json) : typographie, calques de l'anglais, phrases trop longues) et sur [`LANGUE.md`](LANGUE.md). Si la relecture tombe en panne, le brouillon d'origine est gardé.
 4. **Analyse des performances** : à partir des statistiques des posts publiés, l'agent classe les meilleurs et les moins bons, compare les brouillons d'agent aux posts retouchés à la main, et écrit des règles dans `agents/consignes.md`. Ces règles sont lues par les agents au brouillon suivant.
@@ -52,7 +52,7 @@ JavaScript (Node 20+), **aucune dépendance npm**. 15 tests : `npm test`.
 1. Fais un fork du dépôt.
 2. Remplis [`VOICE.md`](VOICE.md). Ajuste [`LANGUE.md`](LANGUE.md) si tu veux.
 3. Crée un tableau Trello avec les colonnes « Idées de sujets », « À relire », « Prêt », « Publié ».
-4. Dans *Settings → Secrets and variables → Actions*, ajoute les secrets de [`.env.example`](.env.example) et la variable `TRELLO_BOARD`. Facultatif : `VEILLE_REPO` (ex. `mon-compte/veille-ia-agent`) pour partir de l'état de l'agent de veille.
+4. Dans *Settings → Secrets and variables → Actions*, ajoute les secrets de [`.env.example`](.env.example) et la variable `TRELLO_BOARD`. Facultatif : `VEILLE_REPO` (ex. `mon-compte/ai-news-agent`) pour partir de l'état de l'agent de veille.
 5. Pour l'analyse, ajoute tes statistiques dans `data/posts.json` au format de [`data/posts.example.json`](data/posts.example.json).
 6. Lance le workflow « Synthèse » à la main avec `dry_run` coché pour un essai.
 
@@ -65,7 +65,7 @@ En local : `node --env-file=.env agents/synthese/run.mjs` avec `DRY_RUN=true` et
 
 ## Voir aussi
 
-- [veille-ia-agent](https://github.com/ludwigmrs/veille-ia-agent) : la veille IA qui alimente cette synthèse.
+- [ai-news-agent](https://github.com/ludwigmrs/ai-news-agent) : la veille IA qui alimente cette synthèse.
 - [x-analytics-agent](https://github.com/ludwigmrs/x-analytics-agent) : l'analyse des statistiques X, sans API (résumé et post-mortem).
 
 ## Licence
