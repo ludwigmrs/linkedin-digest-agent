@@ -1,73 +1,72 @@
-# Agent de synthèse et de posts LinkedIn
+# LinkedIn digest agent
 
-Deux fois par semaine, cet agent fait la synthèse de l'actualité de l'IA et propose trois brouillons de posts LinkedIn, relus par un correcteur de français. Il analyse aussi les performances des posts déjà publiés pour en tirer des règles d'écriture. **Il ne publie jamais rien seul** : tout arrive dans Trello pour être relu.
+Twice a week, this agent writes a digest of AI news and suggests three LinkedIn post drafts, checked by a French proofreader. It also analyzes how published posts performed and turns that into writing rules. **It never publishes anything on its own**: everything lands in Trello for review.
 
-*A twice-weekly agent: AI news digest, three LinkedIn drafts in French with a dedicated proofreading pass, and a performance review of past posts that feeds writing rules back to the drafting agents. Never publishes on its own.*
+Extracted from my personal content production tool. This version keeps only the mechanics: my voice, my stats and my credentials are not included.
 
-Extrait de mon outil personnel de production de contenu. Cette version ne garde que le fonctionnement : ma voix, mes statistiques et mes identifiants n'y sont pas.
-
-## Ce qu'il fait
+## What it does
 
 ```mermaid
 flowchart TD
-    A[État de l'agent de veille<br/>+ recherche web] --> B[Synthèse par Claude Sonnet<br/>5 infos, tendances, à surveiller]
-    B --> C[3 brouillons LinkedIn<br/>actu, fond, cas concret]
-    C --> D[Correcteur de français<br/>règles fixes + 2e appel]
-    D --> E[Cartes Trello « À relire »]
-    F[data/posts.json<br/>statistiques publiées] --> G[Analyse des performances]
-    G --> H[agents/consignes.md<br/>règles apprises]
-    G --> I[Suggestions de voix<br/>à valider par l'humain]
-    B --> J[Carte de synthèse<br/>+ résumé Telegram]
+    A[News-watch agent state<br/>+ web search] --> B[Digest by Claude Sonnet<br/>5 key stories, trends, what to watch]
+    B --> C[3 LinkedIn drafts<br/>news, deep dive, real use case]
+    C --> D[French proofreader<br/>fixed rules + 2nd call]
+    D --> E["Trello cards: À relire (to review)"]
+    F[data/posts.json<br/>published post stats] --> G[Performance analysis]
+    G --> H[agents/consignes.md<br/>learned rules]
+    G --> I[Voice suggestions<br/>for the human to approve]
+    B --> J[Digest card<br/>+ Telegram summary]
 ```
 
-Le lundi et le jeudi à 7 h (heure de Paris) :
+Every Monday and Thursday at 7 a.m. (Paris time):
 
-1. **Synthèse** : Claude Sonnet part des événements relevés par l'[agent de veille](https://github.com/ludwigmrs/ai-news-agent) et complète par la recherche web. Il en sort les 5 infos marquantes, les tendances de fond, ce qu'il faut surveiller et une rubrique « IA et éducation ».
-2. **Brouillons LinkedIn** : trois posts pour un public non technique (dirigeants, écoles, organismes de formation) : une actu vulgarisée, un post de fond ou d'avis, un cas d'usage réel trouvé par recherche web. Chaque fait a sa source, à mettre en premier commentaire.
-3. **Relecture de langue** : un second passage ne corrige que le français. Il s'appuie sur des règles fixes ([`motifs.json`](agents/langue/motifs.json) : typographie, calques de l'anglais, phrases trop longues) et sur [`LANGUE.md`](LANGUE.md). Si la relecture tombe en panne, le brouillon d'origine est gardé.
-4. **Analyse des performances** : à partir des statistiques des posts publiés, l'agent classe les meilleurs et les moins bons, compare les brouillons d'agent aux posts retouchés à la main, et écrit des règles dans `agents/consignes.md`. Ces règles sont lues par les agents au brouillon suivant.
-5. **Il ne modifie jamais la voix seul.** Une règle de voix proposée arrive sur une carte Trello : l'humain décide de l'ajouter ou non à `VOICE.md`.
+1. **Digest**: Claude Sonnet starts from the events collected by the [news-watch agent](https://github.com/ludwigmrs/ai-news-agent) and fills the gaps with web search. It produces the 5 key stories, underlying trends, what to watch, and an "AI and education" section.
+2. **LinkedIn drafts**: three posts for a non-technical audience (executives, schools, training organizations): a news story made accessible, a deep-dive or opinion post, and a real use case found through web search. Every fact has its source, to be posted as the first comment.
+3. **Language review**: a second pass only fixes the French. It relies on fixed rules ([`motifs.json`](agents/langue/motifs.json): typography, anglicisms, overly long sentences) and on [`LANGUE.md`](LANGUE.md). If the review fails, the original draft is kept.
+4. **Performance analysis**: from the stats of published posts, the agent ranks the best and worst ones, compares agent drafts with posts edited by hand, and writes rules to `agents/consignes.md`. The agents read these rules on the next drafting run.
+5. **It never changes the voice on its own.** A suggested voice rule arrives on a Trello card: the human decides whether to add it to `VOICE.md`.
 
-## Les garde-fous
+## Safeguards
 
-- **Honnêteté.** Les consignes interdisent toute anecdote, tout client, chiffre ou citation inventés. Un avis est présenté comme un avis.
-- **Contenu web traité comme une donnée.** Claude tourne dans un dossier temporaire vide, avec les seuls outils WebSearch et WebFetch, sans autre secret que son jeton.
-- **Quota.** Si la limite d'usage de Claude est atteinte, un message clair part sur Telegram avec l'heure de reprise.
+- **Honesty.** The instructions forbid any made-up anecdote, client, number or quote. An opinion is presented as an opinion.
+- **Web content treated as data.** Claude runs in an empty temporary folder, with only the WebSearch and WebFetch tools and no secret other than its own token.
+- **Quota.** If Claude's usage limit is reached, a clear Telegram message is sent with the time it will resume.
 
-## Organisation du code
+## Code layout
 
-| Fichier | Rôle |
+| File | Role |
 |---|---|
-| [`agents/synthese/run.mjs`](agents/synthese/run.mjs) | Un passage complet |
-| [`agents/synthese/lib/prompts.mjs`](agents/synthese/lib/prompts.mjs) | Consignes de synthèse, de rédaction LinkedIn et d'analyse |
-| [`agents/synthese/lib/analysis.mjs`](agents/synthese/lib/analysis.mjs) | Taux d'engagement, classement, lien entre post publié et brouillon (logique pure) |
-| [`agents/synthese/lib/relecture.mjs`](agents/synthese/lib/relecture.mjs) | Correcteur de français, qui refuse une correction qui change les faits |
-| [`agents/langue/lib/regles.mjs`](agents/langue/lib/regles.mjs) | Contrôle de langue sans modèle |
-| [`agents/veille/lib/services.mjs`](agents/veille/lib/services.mjs) | Claude (via le CLI Claude Code), Trello, Telegram (partagé avec l'agent de veille) |
+| [`agents/synthese/run.mjs`](agents/synthese/run.mjs) | One full run |
+| [`agents/synthese/lib/prompts.mjs`](agents/synthese/lib/prompts.mjs) | Instructions for the digest, LinkedIn drafting and analysis |
+| [`agents/synthese/lib/analysis.mjs`](agents/synthese/lib/analysis.mjs) | Engagement rate, ranking, matching published posts to drafts (pure logic) |
+| [`agents/synthese/lib/relecture.mjs`](agents/synthese/lib/relecture.mjs) | French proofreader, which rejects any correction that changes the facts |
+| [`agents/langue/lib/regles.mjs`](agents/langue/lib/regles.mjs) | Language checks without a model |
+| [`agents/veille/lib/services.mjs`](agents/veille/lib/services.mjs) | Claude (via the Claude Code CLI), Trello, Telegram (shared with the news-watch agent) |
 
-JavaScript (Node 20+), **aucune dépendance npm**. 15 tests : `npm test`.
+JavaScript (Node 20+), **no npm dependencies**. 15 tests: `npm test`.
 
-## L'installer chez toi
+## Set it up yourself
 
-1. Fais un fork du dépôt.
-2. Remplis [`VOICE.md`](VOICE.md). Ajuste [`LANGUE.md`](LANGUE.md) si tu veux.
-3. Crée un tableau Trello avec les colonnes « Idées de sujets », « À relire », « Prêt », « Publié ».
-4. Dans *Settings → Secrets and variables → Actions*, ajoute les secrets de [`.env.example`](.env.example) et la variable `TRELLO_BOARD`. Facultatif : `VEILLE_REPO` (ex. `mon-compte/ai-news-agent`) pour partir de l'état de l'agent de veille.
-5. Pour l'analyse, ajoute tes statistiques dans `data/posts.json` au format de [`data/posts.example.json`](data/posts.example.json).
-6. Lance le workflow « Synthèse » à la main avec `dry_run` coché pour un essai.
+1. Fork the repository.
+2. Fill in [`VOICE.md`](VOICE.md). Adjust [`LANGUE.md`](LANGUE.md) if you like.
+3. Create a Trello board with the columns "Idées de sujets", "À relire", "Prêt", "Publié" (topic ideas, to review, ready, published). The column names are used by the code as-is.
+4. In *Settings → Secrets and variables → Actions*, add the secrets from [`.env.example`](.env.example) and the `TRELLO_BOARD` variable. Optional: `VEILLE_REPO` (e.g. `your-account/ai-news-agent`) to start from the news-watch agent's state.
+5. For the analysis, add your stats to `data/posts.json` using the format of [`data/posts.example.json`](data/posts.example.json).
+6. Run the "Synthèse" workflow manually with `dry_run` checked for a test.
 
-En local : `node --env-file=.env agents/synthese/run.mjs` avec `DRY_RUN=true` et `FORCE=true`.
+Locally: `node --env-file=.env agents/synthese/run.mjs` with `DRY_RUN=true` and `FORCE=true`.
 
-## Limites
+## Limitations
 
-- L'analyse ne vaut que ce que valent les statistiques fournies. Sur peu de posts, ses règles sont des pistes, pas des conclusions.
-- Le correcteur ne voit pas tout : il attrape la forme mieux que le sens. Une relecture humaine reste nécessaire.
+- The analysis is only as good as the stats you provide. With few posts, its rules are leads, not conclusions.
+- The proofreader does not catch everything: it handles form better than meaning. A human review is still needed.
+- Drafts and the digest are written in French.
 
-## Voir aussi
+## See also
 
-- [ai-news-agent](https://github.com/ludwigmrs/ai-news-agent) : la veille IA qui alimente cette synthèse.
-- [x-analytics-agent](https://github.com/ludwigmrs/x-analytics-agent) : l'analyse des statistiques X, sans API (résumé et post-mortem).
+- [ai-news-agent](https://github.com/ludwigmrs/ai-news-agent): the AI news watch that feeds this digest.
+- [x-analytics-agent](https://github.com/ludwigmrs/x-analytics-agent): X analytics without the API (summary and post-mortem).
 
-## Licence
+## License
 
 MIT
